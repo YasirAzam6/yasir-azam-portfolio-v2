@@ -29,27 +29,19 @@ Yasir is a Top-Rated developer on Upwork. Direct link: https://www.upwork.com/fr
 `;
 
 export async function getChatResponse(userMessage: string, history: any[]) {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    throw new Error("GEMINI_API_KEY is not configured.");
-  }
-
-  const ai = new GoogleGenAI({ apiKey });
-  
   try {
-    const response = await ai.models.generateContent({
-      model: "gemini-3-flash-preview",
-      contents: [
-        ...history,
-        { role: "user", parts: [{ text: userMessage }] }
-      ],
-      config: {
-        systemInstruction: KNOWLEDGE_BASE,
-        temperature: 0.7,
-      },
+    const response = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: userMessage, history })
     });
 
-    return response.text || "I apologize, I'm having trouble processing that request. Please try again or contact Yasir directly.";
+    if (!response.ok) {
+      throw new Error('Failed to fetch AI response');
+    }
+
+    const data = await response.json();
+    return data.text || "I apologize, I'm having trouble processing that request. Please try again or contact Yasir directly.";
   } catch (error) {
     console.error("Chat Error:", error);
     return "I'm having a brief synchronization issue. Please feel free to email Yasir directly at yasirrana818@gmail.com.";
